@@ -1,5 +1,5 @@
 import { FrameLocator, Locator, Page } from "@playwright/test";
-import { IUser } from "../interfaces/user";
+import { IUser } from "../interfaces/user-interface";
 
 export class UsersPage {
   public readonly page: Page;
@@ -14,6 +14,9 @@ export class UsersPage {
   private readonly phoneNumberInput: Locator;
   private readonly phoneNumberWorkInput: Locator;
   private readonly submitFormButton: Locator;
+  private readonly mainUserGroup: Locator;
+  private readonly userDropdown: Locator;
+
 
   constructor(page: Page) {
     this.page = page;  
@@ -28,6 +31,9 @@ export class UsersPage {
     this.phoneNumberInput = this.frame.locator('#user_phone_number');
     this.phoneNumberWorkInput = this.frame.locator('#user_phone_number_work');
     this.submitFormButton = this.frame.locator('button[type="submit"]').last();
+    this.mainUserGroup = this.frame.locator('.portlet').first();
+    this.userDropdown = this.frame.locator('[data-toggle=dropdown]');
+    
   }
 
   public async open(): Promise<void> {
@@ -43,7 +49,7 @@ export class UsersPage {
   private async fillUserForm(user: IUser): Promise<void> {
     await this.lastNameInput.fill(user.lastName);
     await this.firstNameInput.fill(user.firstName);
-    await this.patronymicInput.fill(user.patronymic);
+    await this.patronymicInput.fill(user.patronymic!);
     await this.emailInput.fill(user.email);
     await this.phoneNumberInput.fill(user.phoneNumber);
     await this.phoneNumberWorkInput.fill(user.phoneNumberWork);
@@ -66,5 +72,9 @@ export class UsersPage {
     await userCard.locator('[data-toggle=dropdown]').click();
     await userCard.locator('.delete-user').click();
     await this.consedentToDeletion.click();
+  } 
+
+  public async isUserInMainGroup(userCard: Locator): Promise<boolean> {
+    return await this.mainUserGroup.locator('.portlet').first().filter({ has: userCard }).isVisible();
   }
 }
